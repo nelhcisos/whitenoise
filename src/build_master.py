@@ -33,6 +33,10 @@ try:
 except FileNotFoundError:
     pass
 try:
+    js += rd("master_content3.js") + "\n"
+except FileNotFoundError:
+    pass
+try:
     js += rd("pos_content.js") + "\n"
 except FileNotFoundError:
     pass
@@ -45,7 +49,7 @@ try:
 except FileNotFoundError:
     pass
 js += rd("boards.js") + "\n"
-for extra in ("boards2.js", "book_data2.js", "figsrc.js", "pos_figs.js", "al_figs.js", "az_figs.js", "voxel.js"):
+for extra in ("boards2.js", "book_data2.js", "book_data3.js", "figsrc.js", "pos_figs.js", "al_figs.js", "az_figs.js", "voxel.js"):
     try:
         js += rd(extra) + "\n"
     except FileNotFoundError:
