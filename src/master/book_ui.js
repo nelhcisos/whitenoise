@@ -1,4 +1,4 @@
-  // ---------- The book: it flies in the air, lands in your hands and opens ----------
+  // ---------- The book: it flies in the air, settles and opens ----------
   // The contents are the book's chapters (bookmarks of their own colour, as in the paper book); each chapter holds
   // its sections (the scrolls of before), sorted by page. A section has no teacher: text, pictures, questions.
   // Wrong answers wait in the chapter's drill; each chapter has a test of 20 random questions.
@@ -44,24 +44,11 @@
   }
 
   // ----- the layer over the temple -----
-  // one hand, drawn in ink; the other is its mirror
-  const BK_HAND = `
-          <path class="sl" d="M18 232 L 34 150 C 52 138 92 138 112 150 L 128 232 Z"/>
-          <path class="cuff" d="M34 150 C 52 138 92 138 112 150"/>
-          <path class="sk" d="M54 152 C 46 118 70 92 108 88 C 148 84 172 104 170 130 C 168 154 140 170 104 168 C 82 167 62 162 54 152 Z"/>
-          <rect class="sk" x="96" y="44" width="22" height="56" rx="11" transform="rotate(14 107 72)"/>
-          <rect class="sk" x="120" y="40" width="22" height="58" rx="11" transform="rotate(22 131 69)"/>
-          <rect class="sk" x="142" y="48" width="21" height="54" rx="10.5" transform="rotate(30 152 75)"/>
-          <rect class="sk" x="160" y="64" width="19" height="46" rx="9.5" transform="rotate(40 169 87)"/>
-          <rect class="sk" x="150" y="112" width="22" height="50" rx="11" transform="rotate(-62 161 137)"/>
-          <ellipse class="blush" cx="92" cy="140" rx="16" ry="8"/>
-          <path class="crease" d="M98 120 q 14 -6 26 2 M104 134 q 12 -4 22 2"/>
-`;
   const bk = document.createElement("div");
   bk.className = "bk"; bk.id = "bk"; bk.hidden = true;
   bk.innerHTML = `
     <div class="bk-air" aria-hidden="true">${'<i class="bk-cloud"></i>'.repeat(5)}${'<i class="bk-dot"></i>'.repeat(9)}</div>
-    <div class="bk-scene" id="bkScene" role="button" tabindex="0" aria-label="Поймать книгу">
+    <div class="bk-scene" id="bkScene" role="button" tabindex="0" aria-label="Открыть книгу">
       <div class="bk-flyer" id="bkFlyer">
         <div class="bk-book" id="bkBook">
           <div class="bk-block"><div class="bk-inner">
@@ -79,11 +66,7 @@
           </div>
         </div>
       </div>
-      <svg class="bk-hands" id="bkHands" viewBox="0 0 400 230" aria-hidden="true">
-        <g>${BK_HAND}</g>
-        <g transform="translate(400 0) scale(-1 1)">${BK_HAND}</g>
-      </svg>
-      <p class="bk-tap" id="bkTap">нажми, чтобы поймать книгу</p>
+      <p class="bk-tap" id="bkTap">нажми на книгу</p>
     </div>
     <div class="bk-view" id="bkView" hidden>
       <div class="bk-paper" id="bkPaper">
@@ -114,13 +97,12 @@
     return bkCur ? bkOpenChapter(bkCur, true) : bkToc(true);
   }
 
-  // ----- the intro: the book flies, lands in the hands, opens, and we zoom into the contents -----
+  // ----- the intro: the book flies, settles, opens, and we zoom into the contents -----
   function bkIntro() {
-    const scene = bkEl("bkScene"), flyer = bkEl("bkFlyer"), hands = bkEl("bkHands"), cover = bkEl("bkCover");
+    const scene = bkEl("bkScene"), flyer = bkEl("bkFlyer"), cover = bkEl("bkCover");
     bkEl("bkView").hidden = true;
     scene.hidden = false;
     flyer.className = "bk-flyer flying";
-    hands.style.transform = "translateY(110%)";
     cover.style.transform = "";
     bkBusy = true;
     let landed = false;
@@ -132,18 +114,16 @@
       flyer.className = "bk-flyer";
       bkEl("bkTap").classList.add("gone");
       mSfx("click");
-      flyer.animate([{ transform: from === "none" ? "none" : from }, { transform: "translate(0, 28vh) rotate(-2deg) scale(1.08)", offset: 0.8 }, { transform: "translate(0, 30vh) rotate(0deg) scale(1.1)" }],
+      flyer.animate([{ transform: from === "none" ? "none" : from }, { transform: "translate(0, 10vh) rotate(-3deg) scale(1.16)", offset: 0.75 }, { transform: "translate(0, 8vh) rotate(0deg) scale(1.2)" }],
         { duration: 1000, easing: "cubic-bezier(.3, .7, .3, 1)", fill: "forwards" });
-      hands.animate([{ transform: "translateY(110%)" }, { transform: "translateY(0)" }], { duration: 700, delay: 380, easing: "cubic-bezier(.2, .9, .3, 1.15)", fill: "forwards" });
       setTimeout(() => {
         mSfx("ding");
         cover.animate([{ transform: "rotateY(0deg)" }, { transform: "rotateY(-172deg)" }], { duration: 900, easing: "cubic-bezier(.5, 0, .2, 1)", fill: "forwards" });
       }, 1250);
       setTimeout(() => {
         const v = bkEl("bkView");
-        flyer.animate([{ transform: "translate(0, 30vh) scale(1.1)", opacity: 1 }, { transform: "translate(0, 0) scale(4.2)", opacity: 0 }],
+        flyer.animate([{ transform: "translate(0, 8vh) scale(1.2)", opacity: 1 }, { transform: "translate(0, 0) scale(4.2)", opacity: 0 }],
           { duration: 650, easing: "cubic-bezier(.6, 0, .4, 1)", fill: "forwards" });
-        hands.animate([{ opacity: 1 }, { opacity: 0, transform: "translateY(40%)" }], { duration: 500, fill: "forwards" });
         bkToc(true);
         v.animate([{ opacity: 0, transform: "scale(.82)" }, { opacity: 1, transform: "scale(1)" }], { duration: 650, delay: 200, easing: "cubic-bezier(.2, .8, .2, 1)", fill: "backwards" })
           .onfinish = () => { scene.hidden = true; bkBusy = false; };

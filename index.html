@@ -649,7 +649,7 @@
   @keyframes bk-drift { from { left: -140px; } to { left: 105%; } }
   @keyframes bk-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 
-  /* the intro: the flying book and the hands */
+  /* the intro: the flying book */
   .bk-scene { position: absolute; inset: 0; cursor: pointer; outline: none; }
   .bk-scene[hidden] { display: none; }
   .bk-flyer { position: absolute; left: 50%; top: 38%; width: 150px; height: 200px; margin: -100px 0 0 -75px; perspective: 900px; }
@@ -689,12 +689,6 @@
   .bk-cover-in span { font: 800 9px/1.2 "Nunito", sans-serif; }
   .bk-cover-in svg { width: 100%; margin-top: 6px; }
   .bk-cover-back { transform: rotateY(180deg); background: var(--paper); }
-  .bk-hands { position: absolute; left: 50%; bottom: -8px; width: min(440px, 104%); margin-left: max(-220px, -52%); pointer-events: none; }
-  .bk-hands .sk { fill: #f5937c; stroke: var(--ink); stroke-width: 3.2; stroke-linejoin: round; }
-  .bk-hands .sl { fill: #fdf3dc; stroke: var(--ink); stroke-width: 3.2; stroke-linejoin: round; }
-  .bk-hands .cuff { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-dasharray: 5 5; }
-  .bk-hands .blush { fill: #ef5a78; opacity: .4; }
-  .bk-hands .crease { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; opacity: .7; }
   .bk-tap { position: absolute; left: 0; right: 0; bottom: 24px; margin: 0; text-align: center; font: 700 20px "Caveat", cursive; color: var(--ink2); animation: bk-bob 2.2s ease-in-out infinite; }
   .bk-tap.gone { opacity: 0; transition: opacity .3s; }
 
@@ -755,14 +749,17 @@
   @keyframes bk-in { from { opacity: 0; transform: translateY(10px); } }
 
   /* bookmarks on the page's edge */
-  .bk-tabs { position: absolute; top: 56px; right: -24px; z-index: 3; display: flex; flex-direction: column; gap: 6px; }
+  .bk-tabs { position: absolute; top: 60px; right: -27px; z-index: -1; display: flex; flex-direction: column; gap: 8px; }
   .bk-tab {
-    position: relative; width: 34px; height: 46px; padding: 0 0 0 6px; border: 2.5px solid var(--ink); border-left: 0; border-radius: 0 10px 10px 0;
-    background: var(--c); font: 700 17px/1 "Caveat", cursive; transform-origin: left center;
-    animation: bk-sway 2.4s var(--d) ease-in-out infinite alternate; transition: width .2s, right .2s;
+    display: grid; place-items: center; width: 44px; height: 46px; padding: 0 0 0 14px; box-sizing: border-box;
+    border: 2.5px solid var(--ink); border-radius: 0 12px 12px 0; background: var(--c);
+    font: 700 18px/1 "Caveat", cursive; box-shadow: 3px 3px 0 rgba(31, 75, 102, .2);
+    animation: bk-peek 3s var(--d) ease-in-out infinite; transition: transform .2s;
   }
-  .bk-tab.on { width: 44px; box-shadow: 3px 3px 0 rgba(31, 75, 102, .25); }
+  .bk-tab.on { transform: translateX(6px); animation: none; }
+  .bk-tab:hover { transform: translateX(4px); }
   .bk-tab:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+  @keyframes bk-peek { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(2px); } }
   @keyframes bk-sway { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
 
   /* a chapter */
@@ -7328,7 +7325,7 @@
     if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") { e.preventDefault(); mTap(); }
   });
 
-  // ---------- The book: it flies in the air, lands in your hands and opens ----------
+  // ---------- The book: it flies in the air, settles and opens ----------
   // The contents are the book's chapters (bookmarks of their own colour, as in the paper book); each chapter holds
   // its sections (the scrolls of before), sorted by page. A section has no teacher: text, pictures, questions.
   // Wrong answers wait in the chapter's drill; each chapter has a test of 20 random questions.
@@ -7374,24 +7371,11 @@
   }
 
   // ----- the layer over the temple -----
-  // one hand, drawn in ink; the other is its mirror
-  const BK_HAND = `
-          <path class="sl" d="M18 232 L 34 150 C 52 138 92 138 112 150 L 128 232 Z"/>
-          <path class="cuff" d="M34 150 C 52 138 92 138 112 150"/>
-          <path class="sk" d="M54 152 C 46 118 70 92 108 88 C 148 84 172 104 170 130 C 168 154 140 170 104 168 C 82 167 62 162 54 152 Z"/>
-          <rect class="sk" x="96" y="44" width="22" height="56" rx="11" transform="rotate(14 107 72)"/>
-          <rect class="sk" x="120" y="40" width="22" height="58" rx="11" transform="rotate(22 131 69)"/>
-          <rect class="sk" x="142" y="48" width="21" height="54" rx="10.5" transform="rotate(30 152 75)"/>
-          <rect class="sk" x="160" y="64" width="19" height="46" rx="9.5" transform="rotate(40 169 87)"/>
-          <rect class="sk" x="150" y="112" width="22" height="50" rx="11" transform="rotate(-62 161 137)"/>
-          <ellipse class="blush" cx="92" cy="140" rx="16" ry="8"/>
-          <path class="crease" d="M98 120 q 14 -6 26 2 M104 134 q 12 -4 22 2"/>
-`;
   const bk = document.createElement("div");
   bk.className = "bk"; bk.id = "bk"; bk.hidden = true;
   bk.innerHTML = `
     <div class="bk-air" aria-hidden="true">${'<i class="bk-cloud"></i>'.repeat(5)}${'<i class="bk-dot"></i>'.repeat(9)}</div>
-    <div class="bk-scene" id="bkScene" role="button" tabindex="0" aria-label="Поймать книгу">
+    <div class="bk-scene" id="bkScene" role="button" tabindex="0" aria-label="Открыть книгу">
       <div class="bk-flyer" id="bkFlyer">
         <div class="bk-book" id="bkBook">
           <div class="bk-block"><div class="bk-inner">
@@ -7409,11 +7393,7 @@
           </div>
         </div>
       </div>
-      <svg class="bk-hands" id="bkHands" viewBox="0 0 400 230" aria-hidden="true">
-        <g>${BK_HAND}</g>
-        <g transform="translate(400 0) scale(-1 1)">${BK_HAND}</g>
-      </svg>
-      <p class="bk-tap" id="bkTap">нажми, чтобы поймать книгу</p>
+      <p class="bk-tap" id="bkTap">нажми на книгу</p>
     </div>
     <div class="bk-view" id="bkView" hidden>
       <div class="bk-paper" id="bkPaper">
@@ -7444,13 +7424,12 @@
     return bkCur ? bkOpenChapter(bkCur, true) : bkToc(true);
   }
 
-  // ----- the intro: the book flies, lands in the hands, opens, and we zoom into the contents -----
+  // ----- the intro: the book flies, settles, opens, and we zoom into the contents -----
   function bkIntro() {
-    const scene = bkEl("bkScene"), flyer = bkEl("bkFlyer"), hands = bkEl("bkHands"), cover = bkEl("bkCover");
+    const scene = bkEl("bkScene"), flyer = bkEl("bkFlyer"), cover = bkEl("bkCover");
     bkEl("bkView").hidden = true;
     scene.hidden = false;
     flyer.className = "bk-flyer flying";
-    hands.style.transform = "translateY(110%)";
     cover.style.transform = "";
     bkBusy = true;
     let landed = false;
@@ -7462,18 +7441,16 @@
       flyer.className = "bk-flyer";
       bkEl("bkTap").classList.add("gone");
       mSfx("click");
-      flyer.animate([{ transform: from === "none" ? "none" : from }, { transform: "translate(0, 28vh) rotate(-2deg) scale(1.08)", offset: 0.8 }, { transform: "translate(0, 30vh) rotate(0deg) scale(1.1)" }],
+      flyer.animate([{ transform: from === "none" ? "none" : from }, { transform: "translate(0, 10vh) rotate(-3deg) scale(1.16)", offset: 0.75 }, { transform: "translate(0, 8vh) rotate(0deg) scale(1.2)" }],
         { duration: 1000, easing: "cubic-bezier(.3, .7, .3, 1)", fill: "forwards" });
-      hands.animate([{ transform: "translateY(110%)" }, { transform: "translateY(0)" }], { duration: 700, delay: 380, easing: "cubic-bezier(.2, .9, .3, 1.15)", fill: "forwards" });
       setTimeout(() => {
         mSfx("ding");
         cover.animate([{ transform: "rotateY(0deg)" }, { transform: "rotateY(-172deg)" }], { duration: 900, easing: "cubic-bezier(.5, 0, .2, 1)", fill: "forwards" });
       }, 1250);
       setTimeout(() => {
         const v = bkEl("bkView");
-        flyer.animate([{ transform: "translate(0, 30vh) scale(1.1)", opacity: 1 }, { transform: "translate(0, 0) scale(4.2)", opacity: 0 }],
+        flyer.animate([{ transform: "translate(0, 8vh) scale(1.2)", opacity: 1 }, { transform: "translate(0, 0) scale(4.2)", opacity: 0 }],
           { duration: 650, easing: "cubic-bezier(.6, 0, .4, 1)", fill: "forwards" });
-        hands.animate([{ opacity: 1 }, { opacity: 0, transform: "translateY(40%)" }], { duration: 500, fill: "forwards" });
         bkToc(true);
         v.animate([{ opacity: 0, transform: "scale(.82)" }, { opacity: 1, transform: "scale(1)" }], { duration: 650, delay: 200, easing: "cubic-bezier(.2, .8, .2, 1)", fill: "backwards" })
           .onfinish = () => { scene.hidden = true; bkBusy = false; };

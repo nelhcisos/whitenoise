@@ -33,7 +33,7 @@
   @keyframes bk-drift { from { left: -140px; } to { left: 105%; } }
   @keyframes bk-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 
-  /* the intro: the flying book and the hands */
+  /* the intro: the flying book */
   .bk-scene { position: absolute; inset: 0; cursor: pointer; outline: none; }
   .bk-scene[hidden] { display: none; }
   .bk-flyer { position: absolute; left: 50%; top: 38%; width: 150px; height: 200px; margin: -100px 0 0 -75px; perspective: 900px; }
@@ -73,12 +73,6 @@
   .bk-cover-in span { font: 800 9px/1.2 "Nunito", sans-serif; }
   .bk-cover-in svg { width: 100%; margin-top: 6px; }
   .bk-cover-back { transform: rotateY(180deg); background: var(--paper); }
-  .bk-hands { position: absolute; left: 50%; bottom: -8px; width: min(440px, 104%); margin-left: max(-220px, -52%); pointer-events: none; }
-  .bk-hands .sk { fill: #f5937c; stroke: var(--ink); stroke-width: 3.2; stroke-linejoin: round; }
-  .bk-hands .sl { fill: #fdf3dc; stroke: var(--ink); stroke-width: 3.2; stroke-linejoin: round; }
-  .bk-hands .cuff { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-dasharray: 5 5; }
-  .bk-hands .blush { fill: #ef5a78; opacity: .4; }
-  .bk-hands .crease { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; opacity: .7; }
   .bk-tap { position: absolute; left: 0; right: 0; bottom: 24px; margin: 0; text-align: center; font: 700 20px "Caveat", cursive; color: var(--ink2); animation: bk-bob 2.2s ease-in-out infinite; }
   .bk-tap.gone { opacity: 0; transition: opacity .3s; }
 
@@ -139,14 +133,17 @@
   @keyframes bk-in { from { opacity: 0; transform: translateY(10px); } }
 
   /* bookmarks on the page's edge */
-  .bk-tabs { position: absolute; top: 56px; right: -24px; z-index: 3; display: flex; flex-direction: column; gap: 6px; }
+  .bk-tabs { position: absolute; top: 60px; right: -27px; z-index: -1; display: flex; flex-direction: column; gap: 8px; }
   .bk-tab {
-    position: relative; width: 34px; height: 46px; padding: 0 0 0 6px; border: 2.5px solid var(--ink); border-left: 0; border-radius: 0 10px 10px 0;
-    background: var(--c); font: 700 17px/1 "Caveat", cursive; transform-origin: left center;
-    animation: bk-sway 2.4s var(--d) ease-in-out infinite alternate; transition: width .2s, right .2s;
+    display: grid; place-items: center; width: 44px; height: 46px; padding: 0 0 0 14px; box-sizing: border-box;
+    border: 2.5px solid var(--ink); border-radius: 0 12px 12px 0; background: var(--c);
+    font: 700 18px/1 "Caveat", cursive; box-shadow: 3px 3px 0 rgba(31, 75, 102, .2);
+    animation: bk-peek 3s var(--d) ease-in-out infinite; transition: transform .2s;
   }
-  .bk-tab.on { width: 44px; box-shadow: 3px 3px 0 rgba(31, 75, 102, .25); }
+  .bk-tab.on { transform: translateX(6px); animation: none; }
+  .bk-tab:hover { transform: translateX(4px); }
   .bk-tab:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+  @keyframes bk-peek { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(2px); } }
   @keyframes bk-sway { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
 
   /* a chapter */

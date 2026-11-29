@@ -18,7 +18,7 @@ const path = require('path');
   ok(await p.isVisible('#bkScene') && await p.isVisible('#bkFlyer'), 'the book flies in the air');
   await p.screenshot({ path: `${out}/book_fly.png` });
   await p.waitForTimeout(5200);
-  ok(await p.isVisible('#bkView') && !(await p.isVisible('#bkScene')), 'it lands, opens and the contents are up');
+  ok(await p.isVisible('#bkView') && !(await p.isVisible('#bkScene')), 'it settles, opens and the contents are up');
   ok((await p.$$('.bk-ch')).length === 5 && (await p.$$('.bk-tab')).length === 5, 'four chapters and the appendix, five bookmarks');
   await p.screenshot({ path: `${out}/book_toc.png` });
   const force = { force: true };

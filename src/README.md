@@ -14,7 +14,7 @@ the game: they live in `lectures/` (see `lectures/README.md` for how to bring on
 `src/master/*` and `src/days/*` only.
 
 The game is now only the book «Кондилография» (`M_BOOK_ONLY`, `M_BOOK_UI` in `master/master_engine.js`):
-`master/book_ui.js` and `master/book_css.css` draw the book that flies in the air, lands in the hands and opens on
+`master/book_ui.js` and `master/book_css.css` draw the book that flies in the air, settles and opens on
 its contents; the chapters of the paper book are bookmarks of their own colour, each holds its sections (the old
 scrolls, sorted by page). Wrong answers wait in the chapter's drill; each chapter has a test of 20 random questions;
 a matching task of six pairs is optional and earns a meme. `master/master_content3.js` holds the sections written
