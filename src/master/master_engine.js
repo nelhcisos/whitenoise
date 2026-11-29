@@ -704,7 +704,7 @@
     list.push(mItem(`Звук: ${mSave.sound ? "вкл" : "выкл"}`, null, null, () => {
       mSave.sound = !mSave.sound; mStore(); mMenu(mSave.sound ? "Пусть звенит." : "Тишина — тоже учитель.");
     }, "small"));
-    list.push(mItem("Главный экран", "книга запомнит, где ты остановился", null, () => goHome(), "small"));
+    if (!M_BOOK_ONLY) list.push(mItem("Главный экран", "книга запомнит, где ты остановился", null, () => goHome(), "small"));
     // start over: two taps, then the saved stars, days and pay are wiped and the game reloads
     const reset = mItem("Начать игру заново", M_BOOK_ONLY ? "сотрёт звёзды и экзамен" : "сотрёт звёзды, дни и зарплату", null, () => {
       if (!reset.dataset.sure) { reset.dataset.sure = "1"; reset.querySelector(".m-item-t").textContent = "Точно? Нажми ещё раз"; return; }

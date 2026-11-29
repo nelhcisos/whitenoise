@@ -813,6 +813,15 @@
     font-family: var(--pixel); font-size: 11px; color: var(--gold); opacity: 0; transition: opacity 0.2s;
   }
   .app-splash.full .app-splash-name { opacity: 1; }
+  /* the start of the game: the book's logo; a tap flies through it into the temple */
+  .boot-logo { cursor: pointer; outline: none; }
+  .boot-logo img { will-change: transform, opacity; }
+  .boot-hint {
+    position: absolute; left: 0; right: 0; top: calc(50% + 156px); margin: 0; text-align: center;
+    font-family: var(--pixel); font-size: 8px; color: rgba(255, 255, 255, .55); animation: bootBlink 1.4s steps(2, start) infinite;
+  }
+  @keyframes bootBlink { to { visibility: hidden; } }
+  @media (prefers-reduced-motion: reduce) { .boot-hint { animation: none; } }
   /* the bar at the bottom of an open book: tap it or swipe up to go home */
   .home-bar {
     position: fixed; z-index: 99; left: 50%; bottom: 0; width: 180px; height: calc(env(safe-area-inset-bottom, 0px) + 22px);
@@ -980,6 +989,7 @@
   </div>
 </div>
 <div class="app-splash" id="appSplash" aria-hidden="true" hidden><img id="appSplashImg" alt=""><p class="app-splash-name" id="appSplashName"></p></div>
+<div class="app-splash full boot-logo" id="bootLogo" role="button" tabindex="0" aria-label="Открыть книгу «Кондилография»" hidden><img src="assets/books/condylography.webp" alt=""><p class="app-splash-name">КОНДИЛОГРАФИЯ</p><p class="boot-hint">нажми, чтобы открыть</p></div>
 <div class="card-app" id="cardApp" role="region" aria-label="Карта пациента" hidden>
   <div class="ca-nav"><button id="cardBack" type="button">‹ Карты</button><b id="cardNavTitle"></b></div>
   <div class="card-body" id="cardBody"></div>
@@ -3011,7 +3021,7 @@
   const MASTER_INTRO = [
     { s: "Ты выходишь во внутренний двор храма. Посреди двора почему-то стоит стоматологическое кресло. Рядом — старик в оранжевых одеждах.", narr: true },
     { s: "Ученик. Хочешь стать ортодонтом? Тогда начнём не с брекетов, а с окклюзии. Ортодонт без понимания окклюзии — как монах без медитации.", m: "calm" },
-    { s: "У меня семнадцать свитков — по главам книги. После каждого — практика в клинике: руки тоже должны учиться.", m: "calm" },
+    { s: "У меня семнадцать свитков — по главам книги.", m: "calm" },
     { s: "Где ошибёшься — повторим в конце свитка. Пройдёшь все — сдашь экзамен и получишь свиток ученика.", m: "happy" },
     { s: "Начнём с первого.", m: "calm" },
   ];
@@ -5312,7 +5322,7 @@
     list.push(mItem(`Звук: ${mSave.sound ? "вкл" : "выкл"}`, null, null, () => {
       mSave.sound = !mSave.sound; mStore(); mMenu(mSave.sound ? "Пусть звенит." : "Тишина — тоже учитель.");
     }, "small"));
-    list.push(mItem("Главный экран", "книга запомнит, где ты остановился", null, () => goHome(), "small"));
+    if (!M_BOOK_ONLY) list.push(mItem("Главный экран", "книга запомнит, где ты остановился", null, () => goHome(), "small"));
     // start over: two taps, then the saved stars, days and pay are wiped and the game reloads
     const reset = mItem("Начать игру заново", M_BOOK_ONLY ? "сотрёт звёзды и экзамен" : "сотрёт звёзды, дни и зарплату", null, () => {
       if (!reset.dataset.sure) { reset.dataset.sure = "1"; reset.querySelector(".m-item-t").textContent = "Точно? Нажми ещё раз"; return; }
@@ -6416,6 +6426,8 @@
   // and the game keeps its place, like an app left in the background.
   // the game is only the book: no patient cards, no doctor folder on the home screen
   const HOME_ONLY_BOOK = true;
+  // the game opens on the book's logo, not on the title «Симулятор ортодонта» or the home screen
+  const START_ON_LOGO = true;
   const BOOKS = [
     { id: "condylography", title: "Кондилография", icon: "assets/books/condylography.webp", big: true, folder: !HOME_ONLY_BOOK },
   ];
@@ -6865,14 +6877,42 @@
   // dev build only: hooks for automated checks of the home screen
   if (SKIP_TO_DIAGNOSTICS) window.__home = { open: () => homeOpen, busy: () => homeBusy, back: () => goHome(), cards: () => cardOpenNow };
 
-  showHomeNow();   // every start opens on the home screen...
-  let reopen = false;   // ...but "start over" in the master's menu comes straight back into the book
+  // START_ON_LOGO: the book's logo on a black screen; a tap flies through it and the master appears
+  function startOnLogo(skip) {
+    homeOpen = false; homeBusy = false; cardOpenNow = false; cardApp.hidden = true; folder.hidden = true;
+    home.hidden = true; splash.hidden = true; homeBar.hidden = true;
+    mSetBook("condylography");
+    if (skip) { gameInert(false); return show(11); }
+    screens.forEach(s => { s.hidden = true; });
+    const logo = $("bootLogo"), img = logo.querySelector("img");
+    logo.hidden = false;
+    logo.focus({ preventScroll: true });
+    let gone = false;
+    const go = () => {
+      if (gone) return;
+      gone = true;
+      gameInert(false);
+      show(11);
+      if (homeCalm() || !logo.animate) { logo.hidden = true; return; }
+      logo.querySelectorAll("p").forEach(t => t.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: "forwards" }));
+      img.animate([{ transform: "scale(1)", opacity: 1 }, { transform: "scale(9)", opacity: 0 }], { duration: 700, easing: "cubic-bezier(.55, 0, .85, .5)", fill: "forwards" });
+      logo.animate([{ opacity: 1 }, { opacity: 1, offset: 0.4 }, { opacity: 0 }], { duration: 700, easing: "ease-in", fill: "forwards" })
+        .onfinish = () => { logo.hidden = true; };
+    };
+    logo.addEventListener("click", go);
+    logo.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  }
+  let reopen = false;   // "start over" in the master's menu comes straight back into the book
   try { reopen = sessionStorage.getItem("ortho-reopen") === "1"; sessionStorage.removeItem("ortho-reopen"); } catch (e) { /* ignore */ }
-  if (reopen) enterGameNow();
-  window.claude?.hot?.snapshot?.(() => ({ screen: current === 0 ? 0 : 11, home: homeOpen || homeBusy }));
-  // ...except a hot reload from inside the book, which stays in the book
-  const start = (data) => { show(data?.screen ?? 0); if (data?.home === false) enterGameNow(); };
-  window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+  if (START_ON_LOGO) startOnLogo(reopen);
+  else {
+    showHomeNow();   // every start opens on the home screen...
+    if (reopen) enterGameNow();
+    window.claude?.hot?.snapshot?.(() => ({ screen: current === 0 ? 0 : 11, home: homeOpen || homeBusy }));
+    // ...except a hot reload from inside the book, which stays in the book
+    const start = (data) => { show(data?.screen ?? 0); if (data?.home === false) enterGameNow(); };
+    window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+  }
 })();
 </script>
 </body>
