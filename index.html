@@ -6,7 +6,7 @@
 <title>Симулятор ортодонта</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:ital,wght@0,600;0,800;1,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Caveat:wght@600;700&family=Nunito:ital,wght@0,600;0,800;1,600&display=swap">
 <style>
   /* Layout: one screen at a time, centered on a black arcade monitor */
   :root {
@@ -613,6 +613,232 @@
   @media (prefers-reduced-motion: reduce) {
     .m-sprite, .m-petals i, .m-more, .m-card.go, .m-ad-plane, .m-vox.on, .m-vox.loop, .m-combo { animation: none; }
     .master-stage.pacing .m-walker { animation: none; }
+  }
+  /* ---------- The book interface: a book in the air, the contents, the chapters; lessons on paper ---------- */
+  .bk {
+    --ink: #1f4b66; --ink2: #2d6688; --paper: #f8f1df; --paper2: #fffaf0; --coral: #f2866f; --pink: #e9559a; --sky: #7ea6e0;
+    position: absolute; inset: 0; z-index: 30; overflow: hidden; background: #fff; color: var(--ink);
+    font-family: "Nunito", system-ui, sans-serif; text-align: left;
+  }
+  .bk[hidden] { display: none; }
+  .bk-air { position: absolute; inset: 0; pointer-events: none; }
+  .bk-cloud {
+    position: absolute; width: 120px; height: 38px; border: 2px solid rgba(31, 75, 102, .35); border-radius: 30px;
+    background: #fff; animation: bk-drift 26s linear infinite;
+  }
+  .bk-cloud::before, .bk-cloud::after {
+    content: ""; position: absolute; bottom: 8px; border: 2px solid rgba(31, 75, 102, .35); border-bottom: 0; border-radius: 50% 50% 0 0; background: #fff;
+  }
+  .bk-cloud::before { left: 18px; width: 44px; height: 30px; }
+  .bk-cloud::after { left: 52px; width: 54px; height: 40px; }
+  .bk-cloud:nth-child(1) { top: 8%; animation-delay: -4s; }
+  .bk-cloud:nth-child(2) { top: 26%; animation-duration: 34s; animation-delay: -18s; transform: scale(.7); }
+  .bk-cloud:nth-child(3) { top: 58%; animation-duration: 30s; animation-delay: -9s; }
+  .bk-cloud:nth-child(4) { top: 78%; animation-duration: 38s; animation-delay: -27s; transform: scale(.6); }
+  .bk-cloud:nth-child(5) { top: 44%; animation-duration: 42s; animation-delay: -33s; transform: scale(.85); }
+  .bk-dot { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--pink); opacity: .55; animation: bk-bob 4s ease-in-out infinite; }
+  .bk-dot:nth-of-type(6) { left: 12%; top: 18%; }
+  .bk-dot:nth-of-type(7) { left: 84%; top: 12%; background: var(--sky); animation-delay: -1s; }
+  .bk-dot:nth-of-type(8) { left: 70%; top: 36%; background: var(--coral); animation-delay: -2s; }
+  .bk-dot:nth-of-type(9) { left: 22%; top: 52%; background: #f3c847; animation-delay: -3s; }
+  .bk-dot:nth-of-type(10) { left: 90%; top: 64%; animation-delay: -.5s; }
+  .bk-dot:nth-of-type(11) { left: 8%; top: 80%; background: var(--sky); animation-delay: -1.5s; }
+  .bk-dot:nth-of-type(12) { left: 55%; top: 8%; background: #3daa94; animation-delay: -2.5s; }
+  .bk-dot:nth-of-type(13) { left: 40%; top: 90%; background: var(--coral); animation-delay: -3.5s; }
+  .bk-dot:nth-of-type(14) { left: 64%; top: 72%; background: #f3c847; animation-delay: -.8s; }
+  @keyframes bk-drift { from { left: -140px; } to { left: 105%; } }
+  @keyframes bk-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+  /* the intro: the flying book and the hands */
+  .bk-scene { position: absolute; inset: 0; cursor: pointer; outline: none; }
+  .bk-scene[hidden] { display: none; }
+  .bk-flyer { position: absolute; left: 50%; top: 38%; width: 150px; height: 200px; margin: -100px 0 0 -75px; perspective: 900px; }
+  .bk-flyer.flying { animation: bk-fly 5.5s ease-in-out infinite; }
+  .bk-flyer.flying .bk-cover { animation: bk-flap .55s ease-in-out infinite alternate; }
+  @keyframes bk-fly {
+    0% { transform: translate(-22vw, -6vh) rotate(-14deg); }
+    25% { transform: translate(16vw, -18vh) rotate(10deg); }
+    50% { transform: translate(20vw, 6vh) rotate(-8deg); }
+    75% { transform: translate(-14vw, -2vh) rotate(12deg); }
+    100% { transform: translate(-22vw, -6vh) rotate(-14deg); }
+  }
+  @keyframes bk-flap { from { transform: rotateY(-8deg); } to { transform: rotateY(-48deg); } }
+  .bk-book { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+  .bk-block {
+    position: absolute; inset: 0; border: 3px solid var(--ink); border-radius: 4px 10px 10px 4px; background: var(--paper2);
+    box-shadow: 5px 6px 0 rgba(31, 75, 102, .25), inset -6px 0 0 #efe3c4;
+  }
+  .bk-inner { display: flex; flex-direction: column; gap: 4px; padding: 14px 12px; font-size: 8px; font-weight: 800; }
+  .bk-inner b { font: 700 17px/1 "Caveat", cursive; margin-bottom: 4px; }
+  .bk-inner span { display: flex; align-items: center; gap: 4px; padding-bottom: 3px; border-bottom: 1.5px dashed rgba(31, 75, 102, .35); }
+  .bk-inner em { display: inline-grid; place-items: center; width: 13px; height: 13px; border-radius: 50%; background: var(--c); font-style: normal; font-size: 6px; }
+  .bk-ribbons { position: absolute; right: 16px; bottom: -22px; display: flex; gap: 3px; transform: translateZ(-1px); }
+  .bk-ribbons i { width: 7px; height: 30px; border: 2px solid var(--ink); border-top: 0; background: var(--c); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); animation: bk-sway 1.6s ease-in-out infinite alternate; transform-origin: top; }
+  .bk-ribbons i:nth-child(2n) { animation-delay: -.6s; }
+  .bk-cover { position: absolute; inset: 0; transform-origin: left center; transform-style: preserve-3d; }
+  .bk-cover-in, .bk-cover-back {
+    position: absolute; inset: 0; border: 3px solid var(--ink); border-radius: 4px 10px 10px 4px; backface-visibility: hidden;
+  }
+  .bk-cover-in {
+    display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 12px 12px 12px 18px; box-sizing: border-box;
+    background: repeating-linear-gradient(-35deg, transparent 0 9px, rgba(31, 75, 102, .06) 9px 10px), linear-gradient(var(--coral), #ef9f87);
+    box-shadow: inset 7px 0 0 rgba(31, 75, 102, .18); color: var(--ink);
+  }
+  .bk-cover-in small { font: 800 9px "Nunito", sans-serif; letter-spacing: .14em; text-transform: uppercase; opacity: .8; }
+  .bk-cover-in b { font: 700 27px/.92 "Caveat", cursive; color: #fff8ea; -webkit-text-stroke: 1px var(--ink); hyphens: manual; }
+  .bk-cover-in span { font: 800 9px/1.2 "Nunito", sans-serif; }
+  .bk-cover-in svg { width: 100%; margin-top: 6px; }
+  .bk-cover-back { transform: rotateY(180deg); background: var(--paper); }
+  .bk-hands { position: absolute; left: 50%; bottom: -8px; width: min(440px, 104%); margin-left: max(-220px, -52%); pointer-events: none; }
+  .bk-hands .sk { fill: #f5937c; stroke: var(--ink); stroke-width: 3.2; stroke-linejoin: round; }
+  .bk-hands .sl { fill: #fdf3dc; stroke: var(--ink); stroke-width: 3.2; stroke-linejoin: round; }
+  .bk-hands .cuff { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-dasharray: 5 5; }
+  .bk-hands .blush { fill: #ef5a78; opacity: .4; }
+  .bk-hands .crease { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; opacity: .7; }
+  .bk-tap { position: absolute; left: 0; right: 0; bottom: 24px; margin: 0; text-align: center; font: 700 20px "Caveat", cursive; color: var(--ink2); animation: bk-bob 2.2s ease-in-out infinite; }
+  .bk-tap.gone { opacity: 0; transition: opacity .3s; }
+
+  /* the pages: contents and chapters */
+  .bk-view { position: absolute; inset: 0; display: flex; justify-content: center; padding: 14px 26px 14px 12px; box-sizing: border-box; }
+  .bk-view[hidden] { display: none; }
+  .bk-paper {
+    position: relative; width: 100%; max-width: 460px; height: 100%; border: 3px solid var(--ink); border-radius: 6px 16px 16px 6px;
+    background: var(--paper); box-shadow: 6px 7px 0 rgba(31, 75, 102, .22), inset 10px 0 0 #efe3c4;
+    animation: bk-float 6s ease-in-out infinite;
+  }
+  @keyframes bk-float { 0%, 100% { transform: rotate(-.4deg) translateY(0); } 50% { transform: rotate(.3deg) translateY(-3px); } }
+  .bk-sheet {
+    position: absolute; inset: 0; overflow-y: auto; padding: 18px 22px 22px 24px; box-sizing: border-box; border-radius: inherit;
+    background: repeating-linear-gradient(transparent 0 31px, rgba(126, 166, 224, .22) 31px 32px), var(--paper);
+  }
+  .bk-sheet.out { pointer-events: none; }
+  .bk-head { text-align: center; margin-bottom: 6px; }
+  .bk-head small { font-weight: 800; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; opacity: .7; }
+  .bk-head h1 { margin: 0; font: 700 44px/1 "Caveat", cursive; color: var(--ink); }
+  .bk-head p { margin: 2px 0 0; font-weight: 700; font-size: 13px; color: var(--ink2); }
+  .bk-h {
+    margin: 14px 0 8px; font: 700 28px/1 "Caveat", cursive; color: var(--pink);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 8'%3E%3Cpath d='M2 5 Q 12 1 22 5 T 42 5 T 62 5 T 82 5 T 102 5 T 118 5' fill='none' stroke='%23e9559a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") left bottom / 120px 8px no-repeat;
+    padding-bottom: 8px;
+  }
+  .bk-list { display: flex; flex-direction: column; gap: 10px; }
+  .bk-ch, .bk-sec, .bk-link, .bk-card, .bk-small, .bk-back, .bk-tab {
+    font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .bk-ch {
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; width: 100%; padding: 10px 10px 10px 8px;
+    border: 2.5px solid var(--ink); border-radius: 14px; background: var(--paper2); text-align: left;
+    box-shadow: 3px 4px 0 var(--c); animation: bk-in .5s var(--d) both, bk-bob 5s calc(var(--d) * 9) ease-in-out infinite;
+    transition: transform .15s;
+  }
+  .bk-ch:hover, .bk-ch:focus-visible { transform: translate(-1px, -2px); outline: none; box-shadow: 5px 6px 0 var(--c); }
+  .bk-num {
+    display: grid; place-items: center; width: 40px; height: 40px; border: 2.5px solid var(--ink); border-radius: 50%;
+    background: var(--c); font: 700 22px/1 "Caveat", cursive;
+  }
+  .bk-ct { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .bk-ct b { font: 700 24px/1 "Caveat", cursive; }
+  .bk-ct em { font-style: normal; font-weight: 700; font-size: 12.5px; line-height: 1.25; color: var(--ink2); }
+  .bk-ct small { margin-top: 3px; font-weight: 800; font-size: 11px; opacity: .75; }
+  .bk-bar { height: 5px; margin-top: 3px; border: 1.5px solid var(--ink); border-radius: 4px; background: linear-gradient(90deg, var(--c) var(--p), transparent var(--p)); }
+  .bk-go { font: 700 30px/1 "Caveat", cursive; }
+  .bk-more { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 2px dashed rgba(31, 75, 102, .3); }
+  .bk-link {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; padding: 8px 12px;
+    border: 2px solid var(--ink); border-radius: 12px; background: #fff; text-align: left;
+  }
+  .bk-link b { font: 700 21px/1 "Caveat", cursive; }
+  .bk-link small, .bk-card small { font-weight: 700; font-size: 12px; color: var(--ink2); }
+  .bk-foot { display: flex; gap: 8px; margin-top: 12px; }
+  .bk-small { flex: 1; padding: 6px 8px; border: 2px dashed rgba(31, 75, 102, .45); border-radius: 10px; background: transparent; font-weight: 800; font-size: 12.5px; }
+  .bk-ch:active, .bk-sec:active, .bk-link:active, .bk-card:active { transform: scale(.98); }
+  @keyframes bk-in { from { opacity: 0; transform: translateY(10px); } }
+
+  /* bookmarks on the page's edge */
+  .bk-tabs { position: absolute; top: 56px; right: -24px; z-index: 3; display: flex; flex-direction: column; gap: 6px; }
+  .bk-tab {
+    position: relative; width: 34px; height: 46px; padding: 0 0 0 6px; border: 2.5px solid var(--ink); border-left: 0; border-radius: 0 10px 10px 0;
+    background: var(--c); font: 700 17px/1 "Caveat", cursive; transform-origin: left center;
+    animation: bk-sway 2.4s var(--d) ease-in-out infinite alternate; transition: width .2s, right .2s;
+  }
+  .bk-tab.on { width: 44px; box-shadow: 3px 3px 0 rgba(31, 75, 102, .25); }
+  .bk-tab:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+  @keyframes bk-sway { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+
+  /* a chapter */
+  .bk-chead {
+    margin: -18px -22px 12px -24px; padding: 14px 22px 14px 24px; border-bottom: 3px solid var(--ink);
+    background: repeating-linear-gradient(-35deg, transparent 0 10px, rgba(255, 255, 255, .25) 10px 12px), var(--c);
+    border-radius: 3px 13px 0 0;
+  }
+  .bk-back { padding: 0; border: 0; background: none; font-weight: 800; font-size: 13px; }
+  .bk-chead small { display: block; margin-top: 6px; font-weight: 800; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; }
+  .bk-chead h1 { margin: 0; font: 700 38px/1 "Caveat", cursive; }
+  .bk-chead p { margin: 2px 0 0; font-weight: 700; font-size: 13px; }
+  .bk-secs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .bk-sec {
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; width: 100%; padding: 8px 10px;
+    border: 2px solid var(--ink); border-radius: 12px; background: var(--paper2); text-align: left;
+    animation: bk-in .45s var(--d) both;
+  }
+  .bk-sec.next { box-shadow: 0 0 0 3px var(--c), 3px 4px 0 3px rgba(31, 75, 102, .2); }
+  .bk-sec.done .bk-n { background: var(--c); }
+  .bk-n { display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid var(--ink); border-radius: 50%; font: 700 19px/1 "Caveat", cursive; }
+  .bk-st { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .bk-st b { font-weight: 800; font-size: 14.5px; line-height: 1.2; }
+  .bk-st em { font-style: normal; font-weight: 600; font-size: 12px; line-height: 1.2; color: var(--ink2); }
+  .bk-st small { font-weight: 800; font-size: 11px; opacity: .6; }
+  .bk-sec .m-stars { font-size: 14px; }
+  .bk-cards { display: grid; gap: 8px; margin-top: 14px; }
+  .bk-card {
+    position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 10px 12px;
+    border: 2.5px solid var(--ink); border-radius: 14px; background: #fff; text-align: left; box-shadow: 3px 4px 0 var(--c);
+  }
+  .bk-card b { font: 700 24px/1 "Caveat", cursive; }
+  .bk-card.test { background: var(--c); box-shadow: 3px 4px 0 var(--ink); }
+  .bk-card.test small { color: var(--ink); }
+  .bk-card.empty { opacity: .55; cursor: default; box-shadow: none; }
+  .bk-badge { position: absolute; right: 12px; top: 50%; translate: 0 -50%; display: grid; place-items: center; min-width: 28px; height: 28px; padding: 0 6px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 14px; background: var(--pink); color: #fff; font-weight: 800; }
+
+  /* a lesson on paper: no temple, no teacher */
+  .master-stage.bookmode { --ink: #1f4b66; --ink2: #2d6688; --vn-teal: var(--ink); --vn-paper: #fffaf0; background: #fff; }
+  .master-stage.bookmode > .vn-bg, .master-stage.bookmode .m-petals, .master-stage.bookmode .m-walker { display: none; }
+  .master-stage.bookmode .m-col { background: repeating-linear-gradient(transparent 0 31px, rgba(126, 166, 224, .16) 31px 32px), #f8f1df; }
+  .master-stage.bookmode .m-top { background: #fffaf0; border: 2.5px solid var(--ink); box-shadow: 3px 4px 0 var(--acc, #ec8fa6); }
+  .master-stage.bookmode .m-chapter { color: var(--ink); font: 700 19px/1.05 "Caveat", cursive; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .master-stage.bookmode .m-x { background: transparent; color: var(--ink); border: 2px solid var(--ink); }
+  .master-stage.bookmode .m-prog { background: rgba(31, 75, 102, .14); border: 1.5px solid var(--ink); }
+  .master-stage.bookmode .m-prog span { background: var(--acc, #ec8fa6); }
+  .master-stage.bookmode .m-box { border: 2.5px solid var(--ink); box-shadow: 4px 5px 0 rgba(31, 75, 102, .22); }
+  .master-stage.bookmode .m-box .vn-text { color: #1d2f3a; }
+  .master-stage.bookmode .m-more { color: var(--ink); }
+  .master-stage.bookmode .m-board { border-radius: 10px; box-shadow: 4px 5px 0 rgba(31, 75, 102, .22); }
+  .master-stage.bookmode .m-choices button.m-opt, .master-stage.bookmode .m-choices .m-row {
+    color: var(--ink); background: #fffaf0; border: 2.5px solid var(--ink); box-shadow: 3px 3px 0 rgba(31, 75, 102, .2);
+  }
+  .master-stage.bookmode .m-choices button.m-opt:hover:not(:disabled), .master-stage.bookmode .m-choices button.m-opt:focus-visible { border-color: var(--pink); }
+  .master-stage.bookmode .m-choices .num { background: var(--acc, #ec8fa6); }
+  .master-stage.bookmode .m-match button.m-l { background: #fff; }
+  .master-stage.bookmode .m-match button.m-l.sel, .master-stage.bookmode .m-choices button.sel { background: #ffd9a8; }
+  .master-stage.bookmode .m-choices button.linked { background: #d6e6fb; }
+  .master-stage.bookmode .m-choices .ok, .master-stage.bookmode .m-choices button.ok { background: #bfeccf; }
+  .master-stage.bookmode .m-choices .bad, .master-stage.bookmode .m-choices button.bad { background: #ffc6c6; }
+  .master-stage.bookmode .m-mini { color: var(--ink); background: #fffaf0; border: 2px solid var(--ink); }
+  .master-stage.bookmode .m-mini.go { background: #bfeccf; }
+  .m-optag {
+    margin: 0 0 2px; padding: 4px 10px; align-self: flex-start; border: 2px dashed #e9559a; border-radius: 10px;
+    color: #c2186f; background: #fff0f6; font: 800 12.5px "Nunito", system-ui, sans-serif;
+  }
+  .master-stage.bookmode .m-panel { background: #fffaf0; border: 2.5px solid var(--ink); box-shadow: 4px 5px 0 rgba(31, 75, 102, .22); color: var(--ink); }
+  .master-stage.bookmode .m-h { color: var(--ink); font: 700 30px/1.05 "Caveat", cursive; }
+  .master-stage.bookmode .m-item { border: 2px solid var(--ink); background: #fff; color: var(--ink); }
+  .master-stage.bookmode .m-item.main, .master-stage.bookmode .m-item.exam { background: var(--acc, #ec8fa6); }
+  .master-stage.bookmode .m-card { border: 3px solid var(--ink); background: #fffaf0; color: var(--ink); box-shadow: 5px 6px 0 var(--acc, #ec8fa6); }
+  .master-stage.bookmode .m-card small { color: var(--ink2); }
+  .master-stage.bookmode .m-card b { font: 700 30px/1.05 "Caveat", cursive; }
+  .master-stage.bookmode .m-card span { color: var(--ink2); }
+  @media (prefers-reduced-motion: reduce) {
+    .bk-cloud, .bk-dot, .bk-paper, .bk-tab, .bk-ch, .bk-ribbons i, .bk-tap { animation: none !important; }
   }
   /* ---------- end of the master's temple ---------- */
   /* ---------- Days: end of shift and the ride home (s13) ---------- */
@@ -5994,7 +6220,7 @@
   // ----- progress, saved between visits -----
   function mFresh() {
     const n = MASTER_CHAPTERS.length;
-    return { stars: Array(n).fill(0), done: Array(n).fill(false), minis: Array(n).fill(false), exam: 0, passed: false, name: "", date: "", met: false, posMet: false, alMet: false, azMet: false, dayEnd: false, sound: true };
+    return { stars: Array(n).fill(0), done: Array(n).fill(false), minis: Array(n).fill(false), exam: 0, passed: false, name: "", date: "", met: false, posMet: false, alMet: false, azMet: false, dayEnd: false, sound: true, wrongs: [], chTests: {} };
   }
   function mLoad() {
     const d = mFresh();
@@ -6003,6 +6229,8 @@
       if (s && typeof s === "object") {
         for (const k of ["exam", "passed", "name", "date", "met", "posMet", "alMet", "azMet", "dayEnd", "sound"]) if (typeof s[k] === typeof d[k]) d[k] = s[k];
         for (const k of ["stars", "done", "minis"]) if (Array.isArray(s[k])) d[k] = d[k].map((v, i) => (typeof s[k][i] === typeof v ? s[k][i] : v));
+        if (Array.isArray(s.wrongs)) d.wrongs = s.wrongs.filter(x => typeof x === "string");
+        if (s.chTests && typeof s.chTests === "object") for (const [k, v] of Object.entries(s.chTests)) if (typeof v === "number") d.chTests[k] = v;
       }
     } catch (e) { /* no storage: play without saving */ }
     return d;
@@ -6018,6 +6246,11 @@
   const M_BOOK_ONLY = true;
   // at most this many questions close a scroll (spread over the whole list); all of them stay in the exam
   const M_QUIZ_MAX = 5;
+  // the book interface: a book in the air, chapters as bookmarks, sections; no teacher (src/master/book_ui.js)
+  const M_BOOK_UI = true;
+  // a matching task of six pairs and more is optional and of special difficulty: not counted, a meme if solved
+  const mOpt = st => !!(M_BOOK_UI && st && st.mt && st.pairs.length >= 6);
+  if (M_BOOK_UI) Object.assign(M_BOOKS.condylography, { name: "", solo: true, menu: "Разделы" });
   let mBook = "condylography";
   const mBookOf = k => (MASTER_CHAPTERS[k] && MASTER_CHAPTERS[k].book) || "condylography";
   const mKs = (book = mBook) => MASTER_CHAPTERS.map((_, k) => k).filter(k => mBookOf(k) === book);
@@ -6334,7 +6567,7 @@
     // A question about a picture (st.show) keeps the picture up, without its title, caption or zoom.
     bd.quiz = !!(st.show && st.b);
     setBoard(st.show ? st.b : null);
-    if (ms.counting && !(ms.counted || (ms.counted = new Set())).has(ms.i)) { ms.total++; ms.counted.add(ms.i); }
+    if (ms.counting && !mOpt(st) && !(ms.counted || (ms.counted = new Set())).has(ms.i)) { ms.total++; ms.counted.add(ms.i); }
     mEl.stage.classList.add("asking");
     if (!mCalm) mEl.stage.classList.add("pacing");
     setMood("think");
@@ -6350,7 +6583,7 @@
     mEl.stage.classList.add("answered");
     mEl.stage.classList.remove("pacing");
     bd.quiz = false;   // the answer is given: the picture gets its title and caption back
-    if (ms.counting) { if (ok) ms.right++; else ms.wrong.push(st); }
+    if (ms.counting && !mOpt(st)) { if (ok) ms.right++; else ms.wrong.push(st); }
     ms.streak = ok ? (ms.streak || 0) + 1 : 0;
     if (ms.streak >= 3 && ms.streak % 3 === 0) setTimeout(() => mComboFlash(ms ? ms.streak : 3), 250);
     mSfx(ok ? "yes" : "no");
@@ -6360,7 +6593,8 @@
       setTimeout(() => { if (mMood === "shock") setMood("stern"); }, 1400);
     } else setMood("stern");
     setBoard(st.b);
-    mLines(lines, mNext);
+    const meme = M_BOOK_UI && bkOnAnswer(st, ok);
+    mLines(lines, meme ? () => mMemeBreak(mNext) : mNext);
   }
   function mButtons(labels, onPick) {
     mEl.choices.hidden = false;
@@ -6472,7 +6706,7 @@
     L.forEach((b, i) => grid.append(b, R[i]));
     const check = mBtn("m-mini go", "Проверить", () => finish());
     check.hidden = true;
-    mEl.choices.replaceChildren(grid, check);
+    mEl.choices.replaceChildren(...(mOpt(st) ? [mNode("p", "m-optag", "Необязательное задание · особой сложности")] : []), grid, check);
     function refresh() {
       L.forEach((b, i) => { b.classList.toggle("sel", i === sel); });
       R.forEach((b, j) => {
@@ -6500,17 +6734,25 @@
   // ----- chapters, results, the end of the day -----
   function mStartChapter(k) {
     const ch = MASTER_CHAPTERS[k];
+    if (M_BOOK_UI) {
+      const sec = bkSecOf(k);
+      bkHide();
+      mRun(mTrimQuiz(bkClean(ch.steps)), { mode: "chapter", k, title: `${sec.ch.num ? sec.ch.num + "." : ""}${sec.n}. ${ch.title}`, onDone: mChapterDone });
+      mEl.stage.style.setProperty("--acc", sec.ch.color);
+      return mTitleCard(sec.ch.num ? `Глава ${sec.ch.num} · раздел ${sec.n}` : `Приложение · раздел ${sec.n}`, ch.title, ch.pages);
+    }
     mRun(mTrimQuiz(ch.steps), { mode: "chapter", k, title: `Свиток ${mNum(k)}. ${ch.title}`, onDone: mChapterDone });
     mTitleCard(`Свиток ${mNum(k)}`, ch.title, ch.pages);
   }
   // keep every line and at most M_QUIZ_MAX questions, evenly spread over them, in their order
   function mTrimQuiz(steps) {
-    const qi = steps.map((st, i) => (st.s === undefined ? i : -1)).filter(i => i >= 0);
+    const qi = steps.map((st, i) => (st.s === undefined && !mOpt(st) ? i : -1)).filter(i => i >= 0);
     if (qi.length <= M_QUIZ_MAX) return steps;
     const keep = new Set(Array.from({ length: M_QUIZ_MAX }, (_, n) => qi[Math.floor(((n + 0.5) * qi.length) / M_QUIZ_MAX)]));
-    return steps.filter((st, i) => st.s !== undefined || keep.has(i));
+    return steps.filter((st, i) => st.s !== undefined || keep.has(i) || mOpt(st));
   }
   function mChapterDone() {
+    if (M_BOOK_UI) return bkSectionDone();
     if (ms.phase === "learn" && ms.wrong.length) {
       ms.phase = "review"; ms.counting = false; ms.maxI = undefined;
       ms.steps = [{ s: pick(["Повторим то, где ты ошибся.", "Теперь — работа над ошибками.", "Вернёмся к трудным местам."]), m: "stern" }, ...ms.wrong];
@@ -6539,7 +6781,7 @@
         : over ? [["Закончить день", () => mGoHome(), "main"]] : [
         ...(nk !== undefined ? [["Следующий свиток", () => mStartChapter(nk), "main"]] : []),
         ["Пройти ещё раз", () => mStartChapter(k)],
-        ["К свиткам", () => mMenu()],
+        [(M_BOOK_UI ? "К содержанию" : "К свиткам"), () => mMenu()],
       ],
     });
     if (stars === 3) mSfx("star");
@@ -6588,7 +6830,7 @@
       if (p.length) rest.push(p);
     }
     mShuffle(qs);
-    mRun([{ s: `Экзамен. ${qs.length} вопросов из всех свитков. ${M_PASS} верных — и свиток ученика твой.`, m: "stern" }, ...qs],
+    mRun([{ s: M_BOOK_UI ? `Итоговый экзамен: ${qs.length} вопросов из всей книги. ${M_PASS} верных — и сертификат твой.` : `Экзамен. ${qs.length} вопросов из всех свитков. ${M_PASS} верных — и свиток ученика твой.`, m: "stern" }, ...qs],
       { mode: "exam", title: "Экзамен мастера", onDone: mExamDone });
   }
   function mConfirmExam() {
@@ -6609,7 +6851,7 @@
       title: pass ? "Экзамен сдан" : "Экзамен не сдан", stars: null, score: `Верных: ${right} из ${total}`,
       line: pass ? "Ты достоин свитка ученика. Впиши в него своё имя." : `Нужно ${M_PASS} верных. Перечитай свитки — и возвращайся.`,
       buttons: [...(pass ? [["Свиток ученика", mCertificate, "main"]] : []),
-        ...(over ? [["Закончить день", mGoHome, pass ? "" : "main"]] : [["Сдать ещё раз", mStartExam], ["К свиткам", () => mMenu()]])],
+        ...(over ? [["Закончить день", mGoHome, pass ? "" : "main"]] : [["Сдать ещё раз", mStartExam], [(M_BOOK_UI ? "К содержанию" : "К свиткам"), () => mMenu()]])],
       trophy: pass,
     });
     mSfx(pass ? "star" : "no");
@@ -6632,7 +6874,7 @@
       mNode("p", "m-cert-date", mSave.date || new Date().toLocaleDateString("ru-RU")),
       mNode("div", "m-seal", "МАСТЕР"),
       mNode("p", "m-cert-fn", "* Свиток действителен в стенах храма. Смотреть пункт «Специальные условия»."),
-      mItem("К свиткам", null, null, () => mMenu()));
+      mItem((M_BOOK_UI ? "К содержанию" : "К свиткам"), null, null, () => mMenu()));
     mPanel([w]);
     setMood("happy");
     mSay("Носи с честью. Но помни: свиток — ещё не диплом.");
@@ -6654,7 +6896,7 @@
       const v = q.value.trim().toLowerCase();
       rows.forEach(([txt, dt, dd]) => { dt.hidden = dd.hidden = !!v && !txt.includes(v); });
     });
-    w.append(mNode("h2", "m-h", "Свиток терминов"), q, dl, mItem("К свиткам", null, null, () => mMenu()));
+    w.append(mNode("h2", "m-h", "Свиток терминов"), q, dl, mItem((M_BOOK_UI ? "К содержанию" : "К свиткам"), null, null, () => mMenu()));
     mPanel([w]);
     setMood("calm");
     mSay("Здесь все понятия свитков. Забыл слово — загляни.");
@@ -6670,6 +6912,7 @@
     mEl.meme.hidden = true;
     mLeaveLesson();
     mEl.stage.classList.remove("dusk");
+    if (M_BOOK_UI) return bkMenu();
     const condy = mBook === "condylography";
     const list = [mNode("h2", "m-h", condy && !M_BOOK_ONLY ? `${mT().menu} · день ${day}` : condy ? `${mT().menu} · ${mT().title}` : `${mT().menu} · ${mT().title}`)];
     const nextK = mNextK();
@@ -6708,6 +6951,7 @@
     mEl.ad.hidden = true;
     mEl.meme.hidden = true;
     mEl.card.hidden = true;
+    if (M_BOOK_UI) return bkStart();
     const condy = mBook === "condylography", metKey = condy ? "met" : mT().met || "posMet", met = mSave[metKey];
     if (met && (mSolo() || M_BOOK_ONLY)) { mBack = false; return mMenu(mNextK() < 0 ? "Все свитки пройдены." : "Выбери свиток."); }
     if (met) {
@@ -6961,6 +7205,7 @@
       e.stopPropagation();
       mEl.meme.hidden = true;
       mBusy = false;
+      if (M_BOOK_UI) return done();
       mLines([{ text: pick(["Смешно. А теперь — к делу.", "Мемы — тоже наука. Но на экзамене их не будет.", "Я этого не видел. Продолжаем.", "Хе-хе. Так, на чём мы остановились?"]), mood: pick(["happy", "stern"]) }], done);
     };
     $("mMemeOk").focus();
@@ -7082,6 +7327,346 @@
     if (t && t.closest && t.closest("button, [role=button]")) return;
     if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") { e.preventDefault(); mTap(); }
   });
+
+  // ---------- The book: it flies in the air, lands in your hands and opens ----------
+  // The contents are the book's chapters (bookmarks of their own colour, as in the paper book); each chapter holds
+  // its sections (the scrolls of before), sorted by page. A section has no teacher: text, pictures, questions.
+  // Wrong answers wait in the chapter's drill; each chapter has a test of 20 random questions.
+  const BK_CH = [
+    { key: "Часть I · Основы", num: "I", title: "Теория", sub: "история, строение сустава, положение челюсти, окклюзия", color: "#ec8fa6" },
+    { key: "Часть II · Практика", num: "II", title: "Практика", sub: "что и как записывает кондилограф", color: "#79b6e6" },
+    { key: "Часть III · Диагностика", num: "III", title: "Диагностика", sub: "кривые, функции, разболтанность, боковые сдвиги", color: "#f3c847" },
+    { key: "Часть IV · Клинические случаи", num: "IV", title: "Клинические случаи", sub: "четыре пациента: от диагноза до результата", color: "#3daa94" },
+    { key: "Приложение · Словарь", num: "", title: "Приложение: словарь", sub: "термины кондилографии", color: "#c99288" },
+  ];
+  const BK_TEST = 20;
+  const bkFirstPage = ch => { const m = /страниц\S*\s+(\d+)/.exec(ch.pages || ""); return m ? Number(m[1]) : 999; };
+  const bkSecs = key => mKs("condylography").filter(k => MASTER_CHAPTERS[k].part === key)
+    .sort((a, b) => bkFirstPage(MASTER_CHAPTERS[a]) - bkFirstPage(MASTER_CHAPTERS[b]) || a - b);
+  const bkChOf = key => BK_CH.find(c => c.key === key) || BK_CH[0];
+  function bkSecOf(k) {
+    const ch = bkChOf(MASTER_CHAPTERS[k].part);
+    return { ch, n: bkSecs(ch.key).indexOf(k) + 1 };
+  }
+  // every question keeps its place in the book ("chapter:step"), so a wrong answer can wait for the drill
+  const bkKeyOf = new Map();
+  MASTER_CHAPTERS.forEach((ch, k) => ch.steps.forEach((st, i) => { if (st.s === undefined) bkKeyOf.set(st, `${k}:${i}`); }));
+  const bkStepOf = key => { const [k, i] = key.split(":").map(Number); return MASTER_CHAPTERS[k] && MASTER_CHAPTERS[k].steps[i]; };
+  const bkWrongKeys = key => mSave.wrongs.filter(w => { const k = Number(w.split(":")[0]); return MASTER_CHAPTERS[k] && MASTER_CHAPTERS[k].part === key && bkStepOf(w); });
+  const bkPool = key => bkSecs(key).flatMap(k => MASTER_CHAPTERS[k].steps.filter(st => st.s === undefined && !mOpt(st)));
+
+  // the first scrolls spoke in the master's voice: in the book those lines go or lose the address
+  const BK_FIX = {
+    "Свиток первый. Слушай внимательно: история — это фундамент.": "Начнём с истории: на ней стоит всё остальное.",
+    "Свиток второй — про гнатологию. Великая школа, великая мечта и её крах.": "Гнатология: великая школа, великая мечта и её крах.",
+    "Свиток третий — самый важный для практики. Где должна стоять нижняя челюсть?": "Самый важный раздел для практики: где должна стоять нижняя челюсть?",
+    "Свиток четвёртый. Что такое неправильный прикус — и при чём тут сустав.": "Что такое неправильный прикус — и при чём тут сустав.",
+    "Свиток пятый. Сравним человека с обезьяной. Не обижайся — это наука.": "Сравним человека с обезьяной.",
+    "Свиток шестой. Как прикус человека сам ставит себе ловушку.": "Как прикус человека сам ставит себе ловушку.",
+    "Свиток седьмой — про опору. Без неё сустав страдает.": "Опора: без неё сустав страдает.",
+  };
+  function bkClean(steps) {
+    return steps.flatMap(st => {
+      if (st.s === undefined) return [st];
+      if (/^(Теперь )?[Пп]роверим\b/.test(st.s)) return st.sec ? [{ ...st, s: st.sec }] : [];
+      return BK_FIX[st.s] ? [{ ...st, s: BK_FIX[st.s] }] : [st];
+    });
+  }
+
+  // ----- the layer over the temple -----
+  // one hand, drawn in ink; the other is its mirror
+  const BK_HAND = `
+          <path class="sl" d="M18 232 L 34 150 C 52 138 92 138 112 150 L 128 232 Z"/>
+          <path class="cuff" d="M34 150 C 52 138 92 138 112 150"/>
+          <path class="sk" d="M54 152 C 46 118 70 92 108 88 C 148 84 172 104 170 130 C 168 154 140 170 104 168 C 82 167 62 162 54 152 Z"/>
+          <rect class="sk" x="96" y="44" width="22" height="56" rx="11" transform="rotate(14 107 72)"/>
+          <rect class="sk" x="120" y="40" width="22" height="58" rx="11" transform="rotate(22 131 69)"/>
+          <rect class="sk" x="142" y="48" width="21" height="54" rx="10.5" transform="rotate(30 152 75)"/>
+          <rect class="sk" x="160" y="64" width="19" height="46" rx="9.5" transform="rotate(40 169 87)"/>
+          <rect class="sk" x="150" y="112" width="22" height="50" rx="11" transform="rotate(-62 161 137)"/>
+          <ellipse class="blush" cx="92" cy="140" rx="16" ry="8"/>
+          <path class="crease" d="M98 120 q 14 -6 26 2 M104 134 q 12 -4 22 2"/>
+`;
+  const bk = document.createElement("div");
+  bk.className = "bk"; bk.id = "bk"; bk.hidden = true;
+  bk.innerHTML = `
+    <div class="bk-air" aria-hidden="true">${'<i class="bk-cloud"></i>'.repeat(5)}${'<i class="bk-dot"></i>'.repeat(9)}</div>
+    <div class="bk-scene" id="bkScene" role="button" tabindex="0" aria-label="Поймать книгу">
+      <div class="bk-flyer" id="bkFlyer">
+        <div class="bk-book" id="bkBook">
+          <div class="bk-block"><div class="bk-inner">
+            <b>Содержание</b>${BK_CH.map(c => `<span style="--c:${c.color}"><em>${c.num || "·"}</em>${c.title}</span>`).join("")}
+          </div></div>
+          <div class="bk-ribbons">${BK_CH.map(c => `<i style="--c:${c.color}"></i>`).join("")}</div>
+          <div class="bk-cover" id="bkCover">
+            <div class="bk-cover-in">
+              <small>С. Сато</small>
+              <b>Кондило&shy;графия</b>
+              <span>диагностика функции челюсти</span>
+              <svg viewBox="0 0 120 70" aria-hidden="true"><path d="M8 14 C 30 14 40 30 52 44 S 90 62 112 60" fill="none" stroke="#e9559a" stroke-width="3.2" stroke-linecap="round"/><path d="M8 14 C 34 16 46 34 60 48 S 96 58 112 54" fill="none" stroke="#1f4b66" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round"/><circle cx="8" cy="14" r="5" fill="#f2866f" stroke="#1f4b66" stroke-width="2"/></svg>
+            </div>
+            <div class="bk-cover-back"></div>
+          </div>
+        </div>
+      </div>
+      <svg class="bk-hands" id="bkHands" viewBox="0 0 400 230" aria-hidden="true">
+        <g>${BK_HAND}</g>
+        <g transform="translate(400 0) scale(-1 1)">${BK_HAND}</g>
+      </svg>
+      <p class="bk-tap" id="bkTap">нажми, чтобы поймать книгу</p>
+    </div>
+    <div class="bk-view" id="bkView" hidden>
+      <div class="bk-paper" id="bkPaper">
+        <div class="bk-tabs" id="bkTabs"></div>
+      </div>
+    </div>`;
+  document.getElementById("s12").append(bk);
+  const bkEl = id => bk.querySelector("#" + id);
+  let bkSeen = false, bkCur = null, bkBusy = false;
+  try { bkSeen = sessionStorage.getItem("ortho-bk-seen") === "1"; } catch (e) { /* ignore */ }
+
+  function bkHide() { bk.hidden = true; }
+  function bkStart() {
+    ms = null;
+    mLeaveLesson();
+    mEl.stage.classList.add("bookmode", "solo");
+    if (!mSave.met) { mSave.met = true; mStore(); }
+    bk.hidden = false;
+    if (bkSeen || mCalm) return bkToc(true);
+    bkSeen = true;
+    try { sessionStorage.setItem("ortho-bk-seen", "1"); } catch (e) { /* ignore */ }
+    bkIntro();
+  }
+  function bkMenu() {
+    mEl.stage.classList.add("bookmode", "solo");
+    bk.hidden = false;
+    bkEl("bkScene").hidden = true;
+    return bkCur ? bkOpenChapter(bkCur, true) : bkToc(true);
+  }
+
+  // ----- the intro: the book flies, lands in the hands, opens, and we zoom into the contents -----
+  function bkIntro() {
+    const scene = bkEl("bkScene"), flyer = bkEl("bkFlyer"), hands = bkEl("bkHands"), cover = bkEl("bkCover");
+    bkEl("bkView").hidden = true;
+    scene.hidden = false;
+    flyer.className = "bk-flyer flying";
+    hands.style.transform = "translateY(110%)";
+    cover.style.transform = "";
+    bkBusy = true;
+    let landed = false;
+    const land = () => {
+      if (landed) return;
+      landed = true;
+      clearTimeout(auto);
+      const from = getComputedStyle(flyer).transform;
+      flyer.className = "bk-flyer";
+      bkEl("bkTap").classList.add("gone");
+      mSfx("click");
+      flyer.animate([{ transform: from === "none" ? "none" : from }, { transform: "translate(0, 28vh) rotate(-2deg) scale(1.08)", offset: 0.8 }, { transform: "translate(0, 30vh) rotate(0deg) scale(1.1)" }],
+        { duration: 1000, easing: "cubic-bezier(.3, .7, .3, 1)", fill: "forwards" });
+      hands.animate([{ transform: "translateY(110%)" }, { transform: "translateY(0)" }], { duration: 700, delay: 380, easing: "cubic-bezier(.2, .9, .3, 1.15)", fill: "forwards" });
+      setTimeout(() => {
+        mSfx("ding");
+        cover.animate([{ transform: "rotateY(0deg)" }, { transform: "rotateY(-172deg)" }], { duration: 900, easing: "cubic-bezier(.5, 0, .2, 1)", fill: "forwards" });
+      }, 1250);
+      setTimeout(() => {
+        const v = bkEl("bkView");
+        flyer.animate([{ transform: "translate(0, 30vh) scale(1.1)", opacity: 1 }, { transform: "translate(0, 0) scale(4.2)", opacity: 0 }],
+          { duration: 650, easing: "cubic-bezier(.6, 0, .4, 1)", fill: "forwards" });
+        hands.animate([{ opacity: 1 }, { opacity: 0, transform: "translateY(40%)" }], { duration: 500, fill: "forwards" });
+        bkToc(true);
+        v.animate([{ opacity: 0, transform: "scale(.82)" }, { opacity: 1, transform: "scale(1)" }], { duration: 650, delay: 200, easing: "cubic-bezier(.2, .8, .2, 1)", fill: "backwards" })
+          .onfinish = () => { scene.hidden = true; bkBusy = false; };
+      }, 2300);
+    };
+    const auto = setTimeout(land, 2800);
+    scene.onclick = land;
+    scene.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); land(); } };
+    scene.focus({ preventScroll: true });
+  }
+
+  // ----- pages: the contents and a chapter -----
+  function bkNode(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function bkRow(cls, onClick, ...kids) {
+    const b = bkNode("button", cls); b.type = "button"; b.append(...kids);
+    b.addEventListener("click", e => { e.stopPropagation(); if (bkBusy) return; mSfx("click"); onClick(e); });
+    return b;
+  }
+  // swap the page: the new one opens as a circle from where you tapped (a zoom into the chapter)
+  function bkPage(build, instant, from) {
+    const paper = bkEl("bkPaper"), old = paper.querySelector(".bk-sheet:not(.out)");
+    const sheet = bkNode("div", "bk-sheet");
+    build(sheet);
+    paper.insertBefore(sheet, bkEl("bkTabs"));
+    bkTabs();
+    bkEl("bkView").hidden = false;
+    bkEl("bkScene").hidden = true;
+    if (!old) return;
+    if (instant || mCalm || !sheet.animate) { old.remove(); return; }
+    old.classList.add("out");
+    const r = paper.getBoundingClientRect();
+    const x = from ? from.x - r.left : r.width / 2, y = from ? from.y - r.top : r.height / 2;
+    bkBusy = true;
+    sheet.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${Math.hypot(r.width, r.height)}px at ${x}px ${y}px)` }],
+      { duration: 520, easing: "cubic-bezier(.5, 0, .2, 1)" }).onfinish = () => { old.remove(); bkBusy = false; };
+    old.animate([{ transform: "scale(1)" }, { transform: "scale(1.06)", filter: "blur(1px)" }], { duration: 520, fill: "forwards" });
+  }
+  const bkAt = e => (e && e.clientX ? { x: e.clientX, y: e.clientY } : null);
+  function bkTabs() {
+    const tabs = bkEl("bkTabs");
+    tabs.replaceChildren(...BK_CH.map((c, i) => {
+      const t = bkRow("bk-tab" + (bkCur === c.key ? " on" : ""), e => bkOpenChapter(c.key, false, bkAt(e)), bkNode("span", null, c.num || "А"));
+      t.style.setProperty("--c", c.color); t.style.setProperty("--d", `${-i * 0.7}s`);
+      t.setAttribute("aria-label", c.num ? `Глава ${c.num}: ${c.title}` : c.title);
+      return t;
+    }));
+  }
+  function bkToc(instant, from) {
+    bkCur = null;
+    bkPage(sheet => {
+      const head = bkNode("header", "bk-head");
+      head.append(bkNode("small", null, "по книге С. Сато"), bkNode("h1", null, "Кондилография"), bkNode("p", null, "диагностика функции челюсти"));
+      const h2 = bkNode("h2", "bk-h", "Содержание");
+      const list = bkNode("div", "bk-list");
+      BK_CH.forEach((c, i) => {
+        const ks = bkSecs(c.key), done = ks.filter(k => mSave.done[k]).length, wr = bkWrongKeys(c.key).length;
+        const bar = bkNode("i", "bk-bar"); bar.style.setProperty("--p", `${ks.length ? (100 * done) / ks.length : 0}%`);
+        const meta = bkNode("small", null, `${done} из ${ks.length} разделов${wr ? ` · ошибок: ${wr}` : ""}`);
+        const txt = bkNode("span", "bk-ct"); txt.append(bkNode("b", null, c.title), bkNode("em", null, c.sub), meta, bar);
+        const row = bkRow("bk-ch", e => bkOpenChapter(c.key, false, bkAt(e)), bkNode("span", "bk-num", c.num || "А"), txt, bkNode("span", "bk-go", "›"));
+        row.style.setProperty("--c", c.color); row.style.setProperty("--d", `${i * 0.08}s`);
+        list.append(row);
+      });
+      const more = bkNode("div", "bk-more");
+      const exam = bkRow("bk-link", () => { bkHide(); mStartExam(); }, bkNode("b", null, "Итоговый экзамен"),
+        bkNode("small", null, mSave.exam ? `лучший результат: ${mSave.exam} из ${M_EXAM}` : `${M_EXAM} вопросов из всей книги, нужно ${M_PASS}`));
+      const gl = bkRow("bk-link", () => { bkHide(); mGlossary(); }, bkNode("b", null, "Словарь терминов"), bkNode("small", null, `${mGloss().length} понятий`));
+      more.append(exam);
+      if (mSave.passed) more.append(bkRow("bk-link", () => { bkHide(); mCertificate(); }, bkNode("b", null, "Сертификат"), bkNode("small", null, "ты сдал экзамен")));
+      more.append(gl);
+      const snd = bkRow("bk-small", () => { mSave.sound = !mSave.sound; mStore(); snd.textContent = `Звук: ${mSave.sound ? "вкл" : "выкл"}`; }, `Звук: ${mSave.sound ? "вкл" : "выкл"}`);
+      const reset = bkRow("bk-small", () => {
+        if (!reset.dataset.sure) { reset.dataset.sure = "1"; reset.textContent = "Точно? Нажми ещё раз"; return; }
+        try { localStorage.removeItem(M_KEY); sessionStorage.setItem("ortho-reopen", "1"); } catch (e) { /* ignore */ }
+        location.reload();
+      }, "Начать заново");
+      const foot = bkNode("div", "bk-foot"); foot.append(snd, reset);
+      sheet.append(head, h2, list, more, foot);
+    }, instant, from);
+  }
+  function bkOpenChapter(key, instant, from) {
+    const c = bkChOf(key), ks = bkSecs(key), next = ks.find(k => !mSave.done[k]);
+    bkCur = key;
+    bkPage(sheet => {
+      sheet.style.setProperty("--c", c.color);
+      const head = bkNode("header", "bk-chead");
+      const back = bkRow("bk-back", e => bkToc(false, bkAt(e)), "‹ Содержание");
+      head.append(back, bkNode("small", null, c.num ? `Глава ${c.num}` : "Приложение"), bkNode("h1", null, c.title), bkNode("p", null, c.sub));
+      const list = bkNode("ol", "bk-secs");
+      ks.forEach((k, i) => {
+        const ch = MASTER_CHAPTERS[k];
+        const txt = bkNode("span", "bk-st"); txt.append(bkNode("b", null, ch.title), bkNode("em", null, ch.sub || ""), bkNode("small", null, (ch.pages || "").replace(/^.*по страниц\S*/, "стр.")));
+        const row = bkRow("bk-sec" + (k === next ? " next" : "") + (mSave.done[k] ? " done" : ""), () => mStartChapter(k),
+          bkNode("span", "bk-n", String(i + 1)), txt, mStars(mSave.stars[k]));
+        row.style.setProperty("--d", `${i * 0.05}s`);
+        const li = bkNode("li"); li.append(row); list.append(li);
+      });
+      const wr = bkWrongKeys(key).length, best = mSave.chTests[key];
+      const drill = bkRow("bk-card" + (wr ? "" : " empty"), () => (wr ? bkDrill(key) : null),
+        bkNode("b", null, "Отработка ошибок"), bkNode("small", null, wr ? `вопросов, где ты ошибся: ${wr}` : "ошибок пока нет"));
+      if (wr) drill.append(bkNode("span", "bk-badge", String(wr)));
+      const n = Math.min(BK_TEST, bkPool(key).length);
+      const test = bkRow("bk-card test", () => bkChapterTest(key), bkNode("b", null, "Тест главы"),
+        bkNode("small", null, `${n} случайных вопросов по всей главе${best != null ? ` · лучший: ${best} из ${n}` : ""}`));
+      const cards = bkNode("div", "bk-cards"); cards.append(drill, test);
+      sheet.append(head, list, cards);
+    }, instant, from);
+  }
+
+  // ----- after a section, a drill, a chapter test -----
+  const BK_WORDS = ["Перечитай раздел ещё раз.", "Начало есть. Перечитай раздел.", "Хорошо. Почти без ошибок.", "Безупречно."];
+  const bkStarsOf = (right, total) => { const p = total ? right / total : 1; return p >= 0.9 ? 3 : p >= 0.7 ? 2 : p >= 0.4 ? 1 : 0; };
+  function bkSectionDone() {
+    const k = ms.k, right = ms.right, total = ms.total, wrong = ms.wrong.length, stars = bkStarsOf(right, total);
+    mSave.stars[k] = Math.max(mSave.stars[k], stars);
+    mSave.done[k] = true;
+    mStore();
+    const sec = bkSecOf(k), ks = bkSecs(sec.ch.key), nk = ks[ks.indexOf(k) + 1];
+    bkCur = sec.ch.key;
+    mResults({
+      title: `Раздел ${sec.n} пройден`, stars, score: `С первого раза: ${right} из ${total}`,
+      line: BK_WORDS[stars] + (wrong ? ` Ошибки (${wrong}) ждут в отработке главы.` : ""),
+      buttons: [
+        nk !== undefined ? ["Следующий раздел", () => mStartChapter(nk), "main"] : ["Тест главы", () => bkChapterTest(sec.ch.key), "main"],
+        ["Пройти ещё раз", () => mStartChapter(k)],
+        ["К разделам главы", () => bkMenu()],
+      ],
+    });
+    if (stars === 3) mSfx("star");
+  }
+  function bkRunQs(qs, mode, title, kicker, key, onDone) {
+    const c = bkChOf(key);
+    bkCur = key;
+    bkHide();
+    mEl.stage.style.setProperty("--acc", c.color);
+    mRun(qs, { mode, title, onDone });
+    mTitleCard(kicker, c.num ? `Глава ${c.num}. ${c.title}` : c.title, `${qs.length} вопросов`);
+  }
+  function bkChapterTest(key) {
+    const c = bkChOf(key), qs = mShuffle(bkPool(key)).slice(0, BK_TEST);
+    bkRunQs(qs, "chtest", `Тест главы ${c.num || ""}`.trim(), "Тест главы", key, () => {
+      const right = ms.right, total = ms.total, stars = bkStarsOf(right, total);
+      mSave.chTests[key] = Math.max(mSave.chTests[key] || 0, right);
+      mStore();
+      const wr = bkWrongKeys(key).length;
+      mResults({
+        title: `Тест главы ${c.num || ""}`.trim(), stars, score: `Верно: ${right} из ${total}`,
+        line: stars === 3 ? "Глава твоя." : stars >= 2 ? "Хорошо. Ошибки — в отработку." : "Стоит перечитать главу и пройти отработку.",
+        buttons: [
+          ["Пройти тест ещё раз", () => bkChapterTest(key), "main"],
+          ...(wr ? [[`Отработка ошибок · ${wr}`, () => bkDrill(key)]] : []),
+          ["К разделам главы", () => bkMenu()],
+        ],
+      });
+      if (stars === 3) mSfx("star");
+    });
+  }
+  function bkDrill(key) {
+    const qs = mShuffle(bkWrongKeys(key).map(bkStepOf));
+    if (!qs.length) return bkMenu();
+    bkRunQs(qs, "drill", "Отработка ошибок", "Отработка ошибок", key, () => {
+      const right = ms.right, total = ms.total, left = bkWrongKeys(key).length;
+      mResults({
+        title: "Отработка ошибок", stars: null, score: `Исправлено: ${right} из ${total}`,
+        line: left ? `Осталось вопросов: ${left}. Они подождут.` : "Все ошибки исправлены.",
+        buttons: [...(left ? [[`Ещё раз · ${left}`, () => bkDrill(key), "main"]] : []), ["К разделам главы", () => bkMenu(), left ? "" : "main"]],
+      });
+    });
+  }
+  // after each answer: a wrong one waits in the chapter's drill (and leaves it once answered right there);
+  // a good streak sometimes earns a meme, and the optional six-pair task always does (nobody says so)
+  function bkOnAnswer(st, ok) {
+    const key = bkKeyOf.get(st);
+    if (key && ms && ms.mode !== "exam") {
+      const i = mSave.wrongs.indexOf(key);
+      if (!ok && !mOpt(st) && i < 0) mSave.wrongs.push(key);
+      if (ok && ms.mode === "drill" && i >= 0) mSave.wrongs.splice(i, 1);
+      mStore();
+    }
+    if (!ok || !ms) return false;
+    if (mOpt(st)) { ms.lastMeme = ms.i; return true; }
+    if ((ms.streak || 0) >= 2 && Math.random() < 0.3 && (ms.lastMeme == null || ms.i - ms.lastMeme >= 6)) { ms.lastMeme = ms.i; return true; }
+    return false;
+  }
+  // more meme frames: figures of the book with captions about student life
+  M_MEMES.push(
+    { id: "f52_8", cap: "Я и моя самооценка за время учёбы" },
+    { id: "f18_15", cap: "Стадии моего понимания кондилографии" },
+    { id: "f59_18", cap: "Когда пытаешься уйти от вопроса преподавателя" },
+    { id: "f97_4", cap: "Насколько я выдвигаюсь вперёд, когда знаю ответ" },
+    { id: "f72_7", cap: "a — я отвечаю сам · b — мне подсказывают" },
+  );
+  window.__book = { toc: () => bkToc(true), chapter: key => bkOpenChapter(key, true), secs: bkSecs, ch: BK_CH, busy: () => bkBusy };
 
   // ---------- Arc: a visual novel in the office ----------
   // Mobile romance-story style: illustrated background, a big character sprite, a speech bubble.

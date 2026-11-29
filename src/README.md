@@ -12,3 +12,12 @@ checks: `e2e.js` plays the whole game, `hometest.js` checks the home screen.
 The books retold from lectures (bracket positioning, «Элайнеры с нуля», «Элайнеры от А до Я») are not built into
 the game: they live in `lectures/` (see `lectures/README.md` for how to bring one back). Build from a folder with
 `src/master/*` and `src/days/*` only.
+
+The game is now only the book «Кондилография» (`M_BOOK_ONLY`, `M_BOOK_UI` in `master/master_engine.js`):
+`master/book_ui.js` and `master/book_css.css` draw the book that flies in the air, lands in the hands and opens on
+its contents; the chapters of the paper book are bookmarks of their own colour, each holds its sections (the old
+scrolls, sorted by page). Wrong answers wait in the chapter's drill; each chapter has a test of 20 random questions;
+a matching task of six pairs is optional and earns a meme. `master/master_content3.js` holds the sections written
+from the pages that were missing (19–30, 41–43, 60, 64, 75, 81–105, 123–199); their figures are cut by
+`art/figs5.py` (list in `art/figs5_spec.py`) onto one sheet per chapter, `assets/master/fig/bk_*.webp`.
+`tests/booktest.js` plays the whole path. The older tests (home screen, cards, the clinic) test parts now hidden.

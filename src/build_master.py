@@ -15,6 +15,11 @@ def cut(s, start, end, new, keep_end=True):
 
 # CSS
 css = rd("master_css.css")
+try:   # the book interface: its styles go in before the end mark of the master's block
+    end_mark = "  /* ---------- end of the master's temple ---------- */"
+    css = css.replace(end_mark, rd("book_css.css") + end_mark)
+except FileNotFoundError:
+    pass
 if "/* ---------- The master's temple (s12) ---------- */" in s:
     s = cut(s, "  /* ---------- The master's temple (s12) ---------- */", "  /* ---------- end of the master's temple ---------- */\n", css, keep_end=False)
 else:
@@ -55,6 +60,10 @@ for extra in ("boards2.js", "book_data2.js", "book_data3.js", "figsrc.js", "pos_
     except FileNotFoundError:
         pass
 js += rd("master_engine.js") + "\n"
+try:
+    js += rd("book_ui.js") + "\n"
+except FileNotFoundError:
+    pass
 end = "  // ---------- Arc: a visual novel in the office ----------"
 for start in ("  // ---------- The master's scrolls: lesson content ----------",
               "  // ---------- The master: four lessons on occlusion and jaw movement ----------"):

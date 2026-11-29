@@ -13,7 +13,7 @@
   // ----- progress, saved between visits -----
   function mFresh() {
     const n = MASTER_CHAPTERS.length;
-    return { stars: Array(n).fill(0), done: Array(n).fill(false), minis: Array(n).fill(false), exam: 0, passed: false, name: "", date: "", met: false, posMet: false, alMet: false, azMet: false, dayEnd: false, sound: true };
+    return { stars: Array(n).fill(0), done: Array(n).fill(false), minis: Array(n).fill(false), exam: 0, passed: false, name: "", date: "", met: false, posMet: false, alMet: false, azMet: false, dayEnd: false, sound: true, wrongs: [], chTests: {} };
   }
   function mLoad() {
     const d = mFresh();
@@ -22,6 +22,8 @@
       if (s && typeof s === "object") {
         for (const k of ["exam", "passed", "name", "date", "met", "posMet", "alMet", "azMet", "dayEnd", "sound"]) if (typeof s[k] === typeof d[k]) d[k] = s[k];
         for (const k of ["stars", "done", "minis"]) if (Array.isArray(s[k])) d[k] = d[k].map((v, i) => (typeof s[k][i] === typeof v ? s[k][i] : v));
+        if (Array.isArray(s.wrongs)) d.wrongs = s.wrongs.filter(x => typeof x === "string");
+        if (s.chTests && typeof s.chTests === "object") for (const [k, v] of Object.entries(s.chTests)) if (typeof v === "number") d.chTests[k] = v;
       }
     } catch (e) { /* no storage: play without saving */ }
     return d;
@@ -37,6 +39,11 @@
   const M_BOOK_ONLY = true;
   // at most this many questions close a scroll (spread over the whole list); all of them stay in the exam
   const M_QUIZ_MAX = 5;
+  // the book interface: a book in the air, chapters as bookmarks, sections; no teacher (src/master/book_ui.js)
+  const M_BOOK_UI = true;
+  // a matching task of six pairs and more is optional and of special difficulty: not counted, a meme if solved
+  const mOpt = st => !!(M_BOOK_UI && st && st.mt && st.pairs.length >= 6);
+  if (M_BOOK_UI) Object.assign(M_BOOKS.condylography, { name: "", solo: true, menu: "Разделы" });
   let mBook = "condylography";
   const mBookOf = k => (MASTER_CHAPTERS[k] && MASTER_CHAPTERS[k].book) || "condylography";
   const mKs = (book = mBook) => MASTER_CHAPTERS.map((_, k) => k).filter(k => mBookOf(k) === book);
@@ -353,7 +360,7 @@
     // A question about a picture (st.show) keeps the picture up, without its title, caption or zoom.
     bd.quiz = !!(st.show && st.b);
     setBoard(st.show ? st.b : null);
-    if (ms.counting && !(ms.counted || (ms.counted = new Set())).has(ms.i)) { ms.total++; ms.counted.add(ms.i); }
+    if (ms.counting && !mOpt(st) && !(ms.counted || (ms.counted = new Set())).has(ms.i)) { ms.total++; ms.counted.add(ms.i); }
     mEl.stage.classList.add("asking");
     if (!mCalm) mEl.stage.classList.add("pacing");
     setMood("think");
@@ -369,7 +376,7 @@
     mEl.stage.classList.add("answered");
     mEl.stage.classList.remove("pacing");
     bd.quiz = false;   // the answer is given: the picture gets its title and caption back
-    if (ms.counting) { if (ok) ms.right++; else ms.wrong.push(st); }
+    if (ms.counting && !mOpt(st)) { if (ok) ms.right++; else ms.wrong.push(st); }
     ms.streak = ok ? (ms.streak || 0) + 1 : 0;
     if (ms.streak >= 3 && ms.streak % 3 === 0) setTimeout(() => mComboFlash(ms ? ms.streak : 3), 250);
     mSfx(ok ? "yes" : "no");
@@ -379,7 +386,8 @@
       setTimeout(() => { if (mMood === "shock") setMood("stern"); }, 1400);
     } else setMood("stern");
     setBoard(st.b);
-    mLines(lines, mNext);
+    const meme = M_BOOK_UI && bkOnAnswer(st, ok);
+    mLines(lines, meme ? () => mMemeBreak(mNext) : mNext);
   }
   function mButtons(labels, onPick) {
     mEl.choices.hidden = false;
@@ -491,7 +499,7 @@
     L.forEach((b, i) => grid.append(b, R[i]));
     const check = mBtn("m-mini go", "Проверить", () => finish());
     check.hidden = true;
-    mEl.choices.replaceChildren(grid, check);
+    mEl.choices.replaceChildren(...(mOpt(st) ? [mNode("p", "m-optag", "Необязательное задание · особой сложности")] : []), grid, check);
     function refresh() {
       L.forEach((b, i) => { b.classList.toggle("sel", i === sel); });
       R.forEach((b, j) => {
@@ -519,17 +527,25 @@
   // ----- chapters, results, the end of the day -----
   function mStartChapter(k) {
     const ch = MASTER_CHAPTERS[k];
+    if (M_BOOK_UI) {
+      const sec = bkSecOf(k);
+      bkHide();
+      mRun(mTrimQuiz(bkClean(ch.steps)), { mode: "chapter", k, title: `${sec.ch.num ? sec.ch.num + "." : ""}${sec.n}. ${ch.title}`, onDone: mChapterDone });
+      mEl.stage.style.setProperty("--acc", sec.ch.color);
+      return mTitleCard(sec.ch.num ? `Глава ${sec.ch.num} · раздел ${sec.n}` : `Приложение · раздел ${sec.n}`, ch.title, ch.pages);
+    }
     mRun(mTrimQuiz(ch.steps), { mode: "chapter", k, title: `Свиток ${mNum(k)}. ${ch.title}`, onDone: mChapterDone });
     mTitleCard(`Свиток ${mNum(k)}`, ch.title, ch.pages);
   }
   // keep every line and at most M_QUIZ_MAX questions, evenly spread over them, in their order
   function mTrimQuiz(steps) {
-    const qi = steps.map((st, i) => (st.s === undefined ? i : -1)).filter(i => i >= 0);
+    const qi = steps.map((st, i) => (st.s === undefined && !mOpt(st) ? i : -1)).filter(i => i >= 0);
     if (qi.length <= M_QUIZ_MAX) return steps;
     const keep = new Set(Array.from({ length: M_QUIZ_MAX }, (_, n) => qi[Math.floor(((n + 0.5) * qi.length) / M_QUIZ_MAX)]));
-    return steps.filter((st, i) => st.s !== undefined || keep.has(i));
+    return steps.filter((st, i) => st.s !== undefined || keep.has(i) || mOpt(st));
   }
   function mChapterDone() {
+    if (M_BOOK_UI) return bkSectionDone();
     if (ms.phase === "learn" && ms.wrong.length) {
       ms.phase = "review"; ms.counting = false; ms.maxI = undefined;
       ms.steps = [{ s: pick(["Повторим то, где ты ошибся.", "Теперь — работа над ошибками.", "Вернёмся к трудным местам."]), m: "stern" }, ...ms.wrong];
@@ -558,7 +574,7 @@
         : over ? [["Закончить день", () => mGoHome(), "main"]] : [
         ...(nk !== undefined ? [["Следующий свиток", () => mStartChapter(nk), "main"]] : []),
         ["Пройти ещё раз", () => mStartChapter(k)],
-        ["К свиткам", () => mMenu()],
+        [(M_BOOK_UI ? "К содержанию" : "К свиткам"), () => mMenu()],
       ],
     });
     if (stars === 3) mSfx("star");
@@ -607,7 +623,7 @@
       if (p.length) rest.push(p);
     }
     mShuffle(qs);
-    mRun([{ s: `Экзамен. ${qs.length} вопросов из всех свитков. ${M_PASS} верных — и свиток ученика твой.`, m: "stern" }, ...qs],
+    mRun([{ s: M_BOOK_UI ? `Итоговый экзамен: ${qs.length} вопросов из всей книги. ${M_PASS} верных — и сертификат твой.` : `Экзамен. ${qs.length} вопросов из всех свитков. ${M_PASS} верных — и свиток ученика твой.`, m: "stern" }, ...qs],
       { mode: "exam", title: "Экзамен мастера", onDone: mExamDone });
   }
   function mConfirmExam() {
@@ -628,7 +644,7 @@
       title: pass ? "Экзамен сдан" : "Экзамен не сдан", stars: null, score: `Верных: ${right} из ${total}`,
       line: pass ? "Ты достоин свитка ученика. Впиши в него своё имя." : `Нужно ${M_PASS} верных. Перечитай свитки — и возвращайся.`,
       buttons: [...(pass ? [["Свиток ученика", mCertificate, "main"]] : []),
-        ...(over ? [["Закончить день", mGoHome, pass ? "" : "main"]] : [["Сдать ещё раз", mStartExam], ["К свиткам", () => mMenu()]])],
+        ...(over ? [["Закончить день", mGoHome, pass ? "" : "main"]] : [["Сдать ещё раз", mStartExam], [(M_BOOK_UI ? "К содержанию" : "К свиткам"), () => mMenu()]])],
       trophy: pass,
     });
     mSfx(pass ? "star" : "no");
@@ -651,7 +667,7 @@
       mNode("p", "m-cert-date", mSave.date || new Date().toLocaleDateString("ru-RU")),
       mNode("div", "m-seal", "МАСТЕР"),
       mNode("p", "m-cert-fn", "* Свиток действителен в стенах храма. Смотреть пункт «Специальные условия»."),
-      mItem("К свиткам", null, null, () => mMenu()));
+      mItem((M_BOOK_UI ? "К содержанию" : "К свиткам"), null, null, () => mMenu()));
     mPanel([w]);
     setMood("happy");
     mSay("Носи с честью. Но помни: свиток — ещё не диплом.");
@@ -673,7 +689,7 @@
       const v = q.value.trim().toLowerCase();
       rows.forEach(([txt, dt, dd]) => { dt.hidden = dd.hidden = !!v && !txt.includes(v); });
     });
-    w.append(mNode("h2", "m-h", "Свиток терминов"), q, dl, mItem("К свиткам", null, null, () => mMenu()));
+    w.append(mNode("h2", "m-h", "Свиток терминов"), q, dl, mItem((M_BOOK_UI ? "К содержанию" : "К свиткам"), null, null, () => mMenu()));
     mPanel([w]);
     setMood("calm");
     mSay("Здесь все понятия свитков. Забыл слово — загляни.");
@@ -689,6 +705,7 @@
     mEl.meme.hidden = true;
     mLeaveLesson();
     mEl.stage.classList.remove("dusk");
+    if (M_BOOK_UI) return bkMenu();
     const condy = mBook === "condylography";
     const list = [mNode("h2", "m-h", condy && !M_BOOK_ONLY ? `${mT().menu} · день ${day}` : condy ? `${mT().menu} · ${mT().title}` : `${mT().menu} · ${mT().title}`)];
     const nextK = mNextK();
@@ -727,6 +744,7 @@
     mEl.ad.hidden = true;
     mEl.meme.hidden = true;
     mEl.card.hidden = true;
+    if (M_BOOK_UI) return bkStart();
     const condy = mBook === "condylography", metKey = condy ? "met" : mT().met || "posMet", met = mSave[metKey];
     if (met && (mSolo() || M_BOOK_ONLY)) { mBack = false; return mMenu(mNextK() < 0 ? "Все свитки пройдены." : "Выбери свиток."); }
     if (met) {
@@ -980,6 +998,7 @@
       e.stopPropagation();
       mEl.meme.hidden = true;
       mBusy = false;
+      if (M_BOOK_UI) return done();
       mLines([{ text: pick(["Смешно. А теперь — к делу.", "Мемы — тоже наука. Но на экзамене их не будет.", "Я этого не видел. Продолжаем.", "Хе-хе. Так, на чём мы остановились?"]), mood: pick(["happy", "stern"]) }], done);
     };
     $("mMemeOk").focus();
